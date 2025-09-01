@@ -10,5 +10,5 @@ java {
 
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
-    implementation("com.google.dagger:hilt-core:2.51")
+    implementation("com.google.dagger:hilt-core:2.48")
 }

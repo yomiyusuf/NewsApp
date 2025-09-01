@@ -2,8 +2,9 @@ plugins {
     id("com.android.library")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("kotlin-kapt")
+    id("com.google.devtools.ksp")
     id("dagger.hilt.android.plugin")
+    // id("kotlin-kapt") // Replaced with KSP
 }
 
 android {
@@ -36,8 +37,8 @@ dependencies {
     implementation(project(":core:domain"))
     implementation(project(":core:ui"))
     
-    implementation("com.google.dagger:hilt-android:2.51")
-    kapt("com.google.dagger:hilt-compiler:2.51")
+    implementation("com.google.dagger:hilt-android:2.48")
+    ksp("com.google.dagger:hilt-compiler:2.48")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
     
     implementation(platform("androidx.compose:compose-bom:2025.01.00"))

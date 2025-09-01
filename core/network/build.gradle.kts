@@ -1,9 +1,19 @@
+import java.util.Properties
+
 plugins {
     id("com.android.library")
     id("org.jetbrains.kotlin.android")
     id("kotlinx-serialization")
-    id("kotlin-kapt")
+    id("com.google.devtools.ksp")
     id("dagger.hilt.android.plugin")
+    // id("kotlin-kapt") // Replaced with KSP
+}
+
+// Read properties from local.properties
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.inputStream().use { localProperties.load(it) }
 }
 
 android {
@@ -13,7 +23,7 @@ android {
     defaultConfig {
         minSdk = 24
         
-        buildConfigField("String", "NEWSAPI_KEY", "\"${findProperty("NEWSAPI_KEY") ?: ""}\"")
+        buildConfigField("String", "NEWSAPI_KEY", "\"${localProperties.getProperty("NEWSAPI_KEY") ?: ""}\"")
     }
     
     buildFeatures {
@@ -33,8 +43,8 @@ dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:model"))
     
-    implementation("com.google.dagger:hilt-android:2.57")
-    kapt("com.google.dagger:hilt-compiler:2.57")
+    implementation("com.google.dagger:hilt-android:2.48")
+    ksp("com.google.dagger:hilt-compiler:2.48")
     
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:1.0.0")
