@@ -17,9 +17,9 @@
 package com.newsappnow.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Article
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.Source
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 
 data class BottomNavItem(
@@ -31,17 +31,17 @@ data class BottomNavItem(
 val bottomNavItems = listOf(
     BottomNavItem(
         route = "headlines",
-        icon = Icons.Default.Article,
+        icon = Icons.Default.Home,
         label = "Headlines"
     ),
     BottomNavItem(
         route = "sources", 
-        icon = Icons.Default.Source,
+        icon = Icons.Default.Settings,
         label = "Sources"
     ),
     BottomNavItem(
         route = "saved",
-        icon = Icons.Default.Bookmark,
+        icon = Icons.Default.Favorite,
         label = "Saved"
     )
 )
