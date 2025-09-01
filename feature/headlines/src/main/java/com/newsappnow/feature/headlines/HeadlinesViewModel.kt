@@ -28,7 +28,9 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -44,39 +46,13 @@ class HeadlinesViewModel @Inject constructor(
     val uiState: StateFlow<HeadlinesUiState> = sourcesRepository.getSelectedSourceIds()
         .flatMapLatest { sourceIds ->
             if (sourceIds.isEmpty()) {
-                kotlinx.coroutines.flow.flowOf(Result.Success(emptyList<Article>()))
+                flowOf(Result.Success(emptyList<Article>()))
             } else {
                 newsRepository.getHeadlines(sourceIds)
             }
         }
         .combine(savedRepository.getSavedArticles()) { newsResult, savedArticles ->
-            val savedUrls = savedArticles.map { it.url }.toSet()
-            
-            when (newsResult) {
-                is Result.Loading -> HeadlinesUiState.Loading
-                is Result.Error -> HeadlinesUiState.Error(
-                    newsResult.exception.message ?: "Unknown error occurred"
-                )
-                is Result.Success -> {
-                    val articles = newsResult.data
-                    if (articles.isEmpty()) {
-                        // Check if no sources selected vs no articles from sources
-                        sourcesRepository.getSelectedSourceIds().value.let { sourceIds ->
-                            if (sourceIds.isEmpty()) {
-                                HeadlinesUiState.NoSourcesSelected
-                            } else {
-                                HeadlinesUiState.Content(emptyList())
-                            }
-                        }
-                    } else {
-                        // Mark articles as saved if they exist in saved articles
-                        val articlesWithSavedStatus = articles.map { article ->
-                            article.copy(isSaved = article.url in savedUrls)
-                        }
-                        HeadlinesUiState.Content(articlesWithSavedStatus)
-                    }
-                }
-            }
+            createUiState(newsResult, savedArticles)
         }
         .stateIn(
             scope = viewModelScope,
@@ -84,9 +60,31 @@ class HeadlinesViewModel @Inject constructor(
             initialValue = HeadlinesUiState.Loading
         )
 
+    private fun createUiState(newsResult: Result<List<Article>>, savedArticles: List<Article>): HeadlinesUiState {
+        val savedUrls = savedArticles.map { it.url }.toSet()
+        
+        return when (newsResult) {
+            is Result.Loading -> HeadlinesUiState.Loading
+            is Result.Error -> HeadlinesUiState.Error(
+                newsResult.exception.message ?: "Unknown error occurred"
+            )
+            is Result.Success -> {
+                val articles = newsResult.data
+                if (articles.isEmpty()) {
+                    HeadlinesUiState.Content(emptyList())
+                } else {
+                    val articlesWithSavedStatus = articles.map { article ->
+                        article.copy(isSaved = article.url in savedUrls)
+                    }
+                    HeadlinesUiState.Content(articlesWithSavedStatus)
+                }
+            }
+        }
+    }
+
     fun refresh() {
         viewModelScope.launch {
-            val sourceIds = sourcesRepository.getSelectedSourceIds().value
+            val sourceIds = sourcesRepository.getSelectedSourceIds().first()
             newsRepository.refreshHeadlines(sourceIds)
         }
     }
