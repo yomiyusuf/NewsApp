@@ -57,9 +57,9 @@ class ArticleDaoTest {
     fun insertArticle_and_getById() = runTest {
         val article = createTestArticle("https://example.com/1", "Test Article 1")
         
-        articleDao.insertArticles(listOf(article))
+        articleDao.insertOrReplace(article)
         
-        articleDao.getAllArticles().test {
+        articleDao.getAllSaved().test {
             val articles = awaitItem()
             assertEquals(1, articles.size)
             assertEquals(article.url, articles[0].url)
@@ -75,72 +75,71 @@ class ArticleDaoTest {
             createTestArticle("https://example.com/3", "Article 3")
         )
         
-        articleDao.insertArticles(articles)
+        // Insert each article individually since DAO doesn't have batch insert
+        articles.forEach { articleDao.insertOrReplace(it) }
         
-        articleDao.getAllArticles().test {
+        articleDao.getAllSaved().test {
             val savedArticles = awaitItem()
             assertEquals(3, savedArticles.size)
         }
     }
 
     @Test
-    fun getArticlesBySource() = runTest {
-        val articles = listOf(
-            createTestArticle("https://example.com/1", "Article 1", sourceName = "Source A"),
-            createTestArticle("https://example.com/2", "Article 2", sourceName = "Source B"),
-            createTestArticle("https://example.com/3", "Article 3", sourceName = "Source A")
-        )
+    fun checkArticleExists() = runTest {
+        val article = createTestArticle("https://example.com/1", "Test Article")
         
-        articleDao.insertArticles(articles)
+        articleDao.insertOrReplace(article)
         
-        articleDao.getArticlesBySource(listOf("Source A")).test {
-            val sourceArticles = awaitItem()
-            assertEquals(2, sourceArticles.size)
-            assertTrue(sourceArticles.all { it.sourceName == "Source A" })
+        articleDao.exists("https://example.com/1").test {
+            val exists = awaitItem()
+            assertTrue(exists)
+        }
+        
+        articleDao.exists("https://nonexistent.com").test {
+            val exists = awaitItem()
+            assertFalse(exists)
         }
     }
 
     @Test
-    fun getSavedArticles() = runTest {
-        val articles = listOf(
-            createTestArticle("https://example.com/1", "Article 1", isSaved = true),
-            createTestArticle("https://example.com/2", "Article 2", isSaved = false),
-            createTestArticle("https://example.com/3", "Article 3", isSaved = true)
-        )
+    fun getSavedArticles_onlySavedOnes() = runTest {
+        // Insert articles into saved_articles table
+        val savedArticle1 = createTestArticle("https://example.com/1", "Article 1")
+        val savedArticle2 = createTestArticle("https://example.com/3", "Article 3")
         
-        articleDao.insertArticles(articles)
+        articleDao.insertOrReplace(savedArticle1)
+        articleDao.insertOrReplace(savedArticle2)
         
-        articleDao.getSavedArticles().test {
+        articleDao.getAllSaved().test {
             val savedArticles = awaitItem()
             assertEquals(2, savedArticles.size)
-            assertTrue(savedArticles.all { it.isSaved })
+            // All articles in saved_articles table are considered saved by definition
         }
     }
 
     @Test
     fun updateArticle() = runTest {
         val article = createTestArticle("https://example.com/1", "Original Title")
-        articleDao.insertArticles(listOf(article))
+        articleDao.insertOrReplace(article)
         
-        val updatedArticle = article.copy(title = "Updated Title", isSaved = true)
-        articleDao.insertArticles(listOf(updatedArticle))
+        val updatedArticle = article.copy(title = "Updated Title")
+        articleDao.insertOrReplace(updatedArticle)
         
-        articleDao.getAllArticles().test {
+        articleDao.getAllSaved().test {
             val articles = awaitItem()
             assertEquals(1, articles.size)
             assertEquals("Updated Title", articles[0].title)
-            assertTrue(articles[0].isSaved)
         }
     }
 
     @Test
     fun deleteArticle() = runTest {
         val article = createTestArticle("https://example.com/1", "Test Article")
-        articleDao.insertArticles(listOf(article))
+        articleDao.insertOrReplace(article)
         
-        articleDao.deleteArticle(article.url)
+        articleDao.deleteByUrl(article.url)
         
-        articleDao.getAllArticles().test {
+        articleDao.getAllSaved().test {
             val articles = awaitItem()
             assertTrue(articles.isEmpty())
         }
@@ -151,10 +150,10 @@ class ArticleDaoTest {
         val article1 = createTestArticle("https://example.com/1", "Title 1")
         val article2 = createTestArticle("https://example.com/1", "Title 2")
         
-        articleDao.insertArticles(listOf(article1))
-        articleDao.insertArticles(listOf(article2))
+        articleDao.insertOrReplace(article1)
+        articleDao.insertOrReplace(article2)
         
-        articleDao.getAllArticles().test {
+        articleDao.getAllSaved().test {
             val articles = awaitItem()
             assertEquals(1, articles.size)
             assertEquals("Title 2", articles[0].title)
@@ -162,23 +161,25 @@ class ArticleDaoTest {
     }
 
     @Test
-    fun getArticlesBySource_emptyList() = runTest {
-        articleDao.getArticlesBySource(emptyList()).test {
-            val articles = awaitItem()
-            assertTrue(articles.isEmpty())
+    fun deleteAllArticles() = runTest {
+        val articles = listOf(
+            createTestArticle("https://example.com/1", "Article 1"),
+            createTestArticle("https://example.com/2", "Article 2")
+        )
+        
+        articles.forEach { articleDao.insertOrReplace(it) }
+        
+        articleDao.deleteAll()
+        
+        articleDao.getAllSaved().test {
+            val savedArticles = awaitItem()
+            assertTrue(savedArticles.isEmpty())
         }
     }
 
     @Test
-    fun getSavedArticles_noneAreSaved() = runTest {
-        val articles = listOf(
-            createTestArticle("https://example.com/1", "Article 1", isSaved = false),
-            createTestArticle("https://example.com/2", "Article 2", isSaved = false)
-        )
-        
-        articleDao.insertArticles(articles)
-        
-        articleDao.getSavedArticles().test {
+    fun getSavedArticles_emptyWhenNoneExist() = runTest {
+        articleDao.getAllSaved().test {
             val savedArticles = awaitItem()
             assertTrue(savedArticles.isEmpty())
         }
@@ -187,8 +188,7 @@ class ArticleDaoTest {
     private fun createTestArticle(
         url: String,
         title: String,
-        sourceName: String = "Test Source",
-        isSaved: Boolean = false
+        sourceName: String = "Test Source"
     ) = ArticleEntity(
         url = url,
         title = title,
@@ -196,7 +196,6 @@ class ArticleDaoTest {
         author = "Test Author",
         sourceName = sourceName,
         thumbnailUrl = "https://example.com/image.jpg",
-        publishedAt = Instant.now().epochSecond,
-        isSaved = isSaved
+        publishedAt = Instant.now().epochSecond
     )
 }
