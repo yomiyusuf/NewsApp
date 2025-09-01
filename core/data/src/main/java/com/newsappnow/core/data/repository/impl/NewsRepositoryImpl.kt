@@ -71,7 +71,8 @@ class NewsRepositoryImpl @Inject constructor(
                     try {
                         val response = newsApiService.getTopHeadlines(sources = sourceId)
                         if (response.status == "ok" && response.articles != null) {
-                            allArticles.addAll(response.articles.map { it.toDomain() })
+                            val articles = response.articles!!
+                            allArticles.addAll(articles.map { it.toDomain() })
                         }
                     } catch (e: Exception) {
                         // Continue with other sources if one fails

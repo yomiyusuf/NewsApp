@@ -13,13 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package com.newsappnow.core.database.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import com.newsappnow.core.database.entity.ArticleEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -34,9 +34,11 @@ interface ArticleDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrReplace(article: ArticleEntity)
 
+    @Transaction
     @Query("DELETE FROM saved_articles WHERE url = :url")
     suspend fun deleteByUrl(url: String)
 
+    @Transaction
     @Query("DELETE FROM saved_articles")
     suspend fun deleteAll()
 }

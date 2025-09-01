@@ -65,7 +65,8 @@ class SourcesRepositoryImpl @Inject constructor(
                 val response = newsApiService.getSources(language = "en")
                 
                 if (response.status == "ok" && response.sources != null) {
-                    val sources = response.sources.map { it.toDomain() }
+                    val apiSources = response.sources!!
+                    val sources = apiSources.map { it.toDomain() }
                     cachedSources = sources
                     Result.Success(sources)
                 } else {

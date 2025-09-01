@@ -22,8 +22,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Article
-import androidx.compose.material.icons.filled.Source
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -74,7 +74,7 @@ private fun HeadlinesContent(
             
             is HeadlinesUiState.NoSourcesSelected -> {
                 EmptyState(
-                    icon = Icons.Default.Source,
+                    icon = Icons.Filled.Info,
                     title = "No sources selected",
                     description = "Select news sources to see headlines here",
                     actionText = "Choose Sources",
@@ -85,7 +85,7 @@ private fun HeadlinesContent(
             is HeadlinesUiState.Content -> {
                 if (uiState.articles.isEmpty()) {
                     EmptyState(
-                        icon = Icons.Default.Article,
+                        icon = Icons.Filled.Warning,
                         title = "No articles",
                         description = "No articles available from selected sources",
                         actionText = "Refresh",
