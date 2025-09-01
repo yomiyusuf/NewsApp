@@ -1,27 +1,14 @@
-/*
- * Copyright 2020 The Android Open Source Project
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 package com.newsappnow.feature.headlines
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.newsappnow.core.common.Result
-import com.newsappnow.core.data.repository.NewsRepository
-import com.newsappnow.core.data.repository.SavedRepository
-import com.newsappnow.core.data.repository.SourcesRepository
+import com.newsappnow.core.domain.usecase.GetHeadlinesUseCase
+import com.newsappnow.core.domain.usecase.GetSavedArticlesUseCase
+import com.newsappnow.core.domain.usecase.GetSelectedSourcesUseCase
+import com.newsappnow.core.domain.usecase.RefreshHeadlinesUseCase
+import com.newsappnow.core.domain.usecase.SaveArticleUseCase
+import com.newsappnow.core.domain.usecase.UnsaveArticleUseCase
 import com.newsappnow.core.model.Article
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -37,21 +24,24 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HeadlinesViewModel @Inject constructor(
-    private val newsRepository: NewsRepository,
-    private val sourcesRepository: SourcesRepository,
-    private val savedRepository: SavedRepository
+    private val getHeadlinesUseCase: GetHeadlinesUseCase,
+    private val getSelectedSourcesUseCase: GetSelectedSourcesUseCase,
+    private val getSavedArticlesUseCase: GetSavedArticlesUseCase,
+    private val refreshHeadlinesUseCase: RefreshHeadlinesUseCase,
+    private val saveArticleUseCase: SaveArticleUseCase,
+    private val unsaveArticleUseCase: UnsaveArticleUseCase
 ) : ViewModel() {
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val uiState: StateFlow<HeadlinesUiState> = sourcesRepository.getSelectedSourceIds()
+    val uiState: StateFlow<HeadlinesUiState> = getSelectedSourcesUseCase()
         .flatMapLatest { sourceIds ->
             if (sourceIds.isEmpty()) {
                 flowOf(Result.Success(emptyList<Article>()))
             } else {
-                newsRepository.getHeadlines(sourceIds)
+                getHeadlinesUseCase(sourceIds)
             }
         }
-        .combine(savedRepository.getSavedArticles()) { newsResult, savedArticles ->
+        .combine(getSavedArticlesUseCase()) { newsResult, savedArticles ->
             createUiState(newsResult, savedArticles)
         }
         .stateIn(
@@ -84,17 +74,17 @@ class HeadlinesViewModel @Inject constructor(
 
     fun refresh() {
         viewModelScope.launch {
-            val sourceIds = sourcesRepository.getSelectedSourceIds().first()
-            newsRepository.refreshHeadlines(sourceIds)
+            val sourceIds = getSelectedSourcesUseCase().first()
+            refreshHeadlinesUseCase(sourceIds)
         }
     }
 
     fun toggleSave(article: Article) {
         viewModelScope.launch {
             if (article.isSaved) {
-                savedRepository.unsaveArticle(article.url)
+                unsaveArticleUseCase(article.url)
             } else {
-                savedRepository.saveArticle(article)
+                saveArticleUseCase(article)
             }
         }
     }
