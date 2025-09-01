@@ -12,6 +12,7 @@ A clean, modern Android news application built with Jetpack Compose, following C
 - **♿ Accessibility**: Full accessibility support with semantic roles
 - **🏗️ Clean Architecture**: Multi-module MVVM with Hilt DI
 - **🧪 Comprehensive Testing**: 80%+ test coverage with unit, UI, and integration tests
+- **🧪 Modularization**: Clean separation of concerns across modules. Although for a simple app, some of the modularisation might seem un-necessary, this codebase tries to demonstrate the concept.
 
 ## 🏛️ Architecture
 
