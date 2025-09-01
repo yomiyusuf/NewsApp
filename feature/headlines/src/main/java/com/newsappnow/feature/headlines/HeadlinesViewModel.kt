@@ -36,13 +36,15 @@ class HeadlinesViewModel @Inject constructor(
     val uiState: StateFlow<HeadlinesUiState> = getSelectedSourcesUseCase()
         .flatMapLatest { sourceIds ->
             if (sourceIds.isEmpty()) {
-                flowOf(Result.Success(emptyList<Article>()))
+                flowOf(Result.Success(emptyList<Article>()) to true)
             } else {
-                getHeadlinesUseCase(sourceIds)
+                getHeadlinesUseCase(sourceIds).combine(flowOf(false)) { result, _ ->
+                    result to false
+                }
             }
         }
-        .combine(getSavedArticlesUseCase()) { newsResult, savedArticles ->
-            createUiState(newsResult, savedArticles)
+        .combine(getSavedArticlesUseCase()) { (newsResult, noSourcesSelected), savedArticles ->
+            createUiState(newsResult, savedArticles, noSourcesSelected)
         }
         .stateIn(
             scope = viewModelScope,
@@ -50,7 +52,7 @@ class HeadlinesViewModel @Inject constructor(
             initialValue = HeadlinesUiState.Loading
         )
 
-    private fun createUiState(newsResult: Result<List<Article>>, savedArticles: List<Article>): HeadlinesUiState {
+    private fun createUiState(newsResult: Result<List<Article>>, savedArticles: List<Article>, noSourcesSelected: Boolean): HeadlinesUiState {
         val savedUrls = savedArticles.map { it.url }.toSet()
         
         return when (newsResult) {
@@ -59,14 +61,18 @@ class HeadlinesViewModel @Inject constructor(
                 newsResult.exception.message ?: "Unknown error occurred"
             )
             is Result.Success -> {
-                val articles = newsResult.data
-                if (articles.isEmpty()) {
-                    HeadlinesUiState.Content(emptyList())
+                if (noSourcesSelected) {
+                    HeadlinesUiState.NoSourcesSelected
                 } else {
-                    val articlesWithSavedStatus = articles.map { article ->
-                        article.copy(isSaved = article.url in savedUrls)
+                    val articles = newsResult.data
+                    if (articles.isEmpty()) {
+                        HeadlinesUiState.Content(emptyList())
+                    } else {
+                        val articlesWithSavedStatus = articles.map { article ->
+                            article.copy(isSaved = article.url in savedUrls)
+                        }
+                        HeadlinesUiState.Content(articlesWithSavedStatus)
                     }
-                    HeadlinesUiState.Content(articlesWithSavedStatus)
                 }
             }
         }

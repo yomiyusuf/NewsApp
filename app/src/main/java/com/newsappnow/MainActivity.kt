@@ -58,13 +58,13 @@ class MainActivity : ComponentActivity() {
                                                     // Pop up to the start destination of the graph to
                                                     // avoid building up a large stack of destinations
                                                     popUpTo(navController.graph.startDestinationId) {
-                                                        saveState = true
+                                                        saveState = false
                                                     }
                                                     // Avoid multiple copies of the same destination when
                                                     // reselecting the same item
                                                     launchSingleTop = true
-                                                    // Restore state when reselecting a previously selected item
-                                                    restoreState = true
+                                                    // Don't restore state to ensure fresh data when navigating
+                                                    restoreState = false
                                                 }
                                             }
                                         )
