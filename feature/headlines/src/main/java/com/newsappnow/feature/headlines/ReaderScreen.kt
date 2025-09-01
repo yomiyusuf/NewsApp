@@ -27,17 +27,23 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-// import io.github.kevinnzou.webview.WebView
-// import io.github.kevinnzou.webview.rememberWebViewState
+import com.google.accompanist.web.WebView
+import com.google.accompanist.web.rememberWebViewNavigator
+import com.google.accompanist.web.rememberWebViewState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,8 +55,9 @@ fun ReaderScreen(
     isBookmarked: Boolean = false,
     onBookmarkToggle: () -> Unit = {}
 ) {
-    // var isLoading by remember { mutableStateOf(true) }
-    // val webViewState = rememberWebViewState(url = url)
+    var isLoading by remember { mutableStateOf(true) }
+    val webViewState = rememberWebViewState(url = url)
+    val navigator = rememberWebViewNavigator()
     val context = LocalContext.current
 
     Scaffold(
@@ -104,20 +111,17 @@ fun ReaderScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            // Temporary placeholder - WebView will be added back later
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("WebView placeholder - URL: $url")
+            if (webViewState.isLoading) {
+                LinearProgressIndicator(
+                    modifier = Modifier.align(Alignment.TopCenter)
+                )
             }
-            
-            // if (webViewState.isLoading) {
-            //     LinearProgressIndicator(
-            //         progress = { webViewState.loadingProgress },
-            //         modifier = Modifier.align(Alignment.TopCenter)
-            //     )
-            // }
+
+            WebView(
+                state = webViewState,
+                modifier = Modifier.fillMaxSize(),
+                navigator = navigator,
+            )
         }
     }
 }

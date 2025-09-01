@@ -48,6 +48,5 @@ dependencies {
     
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
-    
-    implementation("io.github.kevinnzou:compose-webview:0.33.3")
+    implementation("com.google.accompanist:accompanist-webview:0.32.0")
 }
