@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.newsappnow.core.common.di
+package com.newsappnow.core.data.di
 
 import com.newsappnow.core.common.DefaultDispatcher
 import com.newsappnow.core.common.IoDispatcher

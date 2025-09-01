@@ -56,7 +56,7 @@ fun HeadlinesScreen(
 }
 
 @Composable
-private fun HeadlinesContent(
+fun HeadlinesContent(
     uiState: HeadlinesUiState,
     onArticleClick: (String) -> Unit,
     onNavigateToSources: () -> Unit,

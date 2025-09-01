@@ -17,23 +17,28 @@
 package com.newsappnow.core.common
 
 /**
- * A generic wrapper for handling success and error states
+ * A generic class that holds a value, loading state, or an exception
  */
 sealed interface Result<out T> {
+    data object Loading : Result<Nothing>
     data class Success<T>(val data: T) : Result<T>
     data class Error(val exception: Throwable) : Result<Nothing>
-    data object Loading : Result<Nothing>
 }
 
-/**
- * Extensions for Result
- */
 fun <T> Result<T>.isSuccess(): Boolean = this is Result.Success
 fun <T> Result<T>.isError(): Boolean = this is Result.Error
-fun <T> Result<T>.isLoading(): Boolean = this is Result.Loading
 
-fun <T> Result<T>.getOrNull(): T? = if (this is Result.Success) data else null
-fun <T> Result<T>.getOrDefault(defaultValue: T): T = getOrNull() ?: defaultValue
+fun <T> Result<T>.getOrNull(): T? = when (this) {
+    is Result.Loading -> null
+    is Result.Success -> data
+    is Result.Error -> null
+}
+
+fun <T> Result<T>.getOrThrow(): T = when (this) {
+    is Result.Loading -> throw IllegalStateException("Result is still loading")
+    is Result.Success -> data
+    is Result.Error -> throw exception
+}
 
 inline fun <T> Result<T>.onSuccess(action: (T) -> Unit): Result<T> {
     if (this is Result.Success) action(data)
@@ -43,4 +48,16 @@ inline fun <T> Result<T>.onSuccess(action: (T) -> Unit): Result<T> {
 inline fun <T> Result<T>.onError(action: (Throwable) -> Unit): Result<T> {
     if (this is Result.Error) action(exception)
     return this
+}
+
+inline fun <T, R> Result<T>.map(transform: (T) -> R): Result<R> = when (this) {
+    is Result.Loading -> Result.Loading
+    is Result.Success -> Result.Success(transform(data))
+    is Result.Error -> this
+}
+
+inline fun <T> Result<T>.recover(transform: (Throwable) -> T): Result<T> = when (this) {
+    is Result.Loading -> this
+    is Result.Success -> this
+    is Result.Error -> Result.Success(transform(exception))
 }
