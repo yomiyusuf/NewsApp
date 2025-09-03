@@ -26,13 +26,18 @@ import androidx.compose.material.icons.outlined.AccountBox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.newsappnow.core.ui.component.ArticleCard
-import com.newsappnow.core.ui.component.EmptyState
+import com.newsappnow.core.model.Article
+import com.newsappnow.core.model.ui.ArticleCard
+import com.newsappnow.core.model.ui.ArticlePreviewOverlay
+import com.newsappnow.core.model.ui.EmptyState
 
 @Composable
 fun SavedScreen(
@@ -41,20 +46,32 @@ fun SavedScreen(
     viewModel: SavedViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var previewArticle by remember { mutableStateOf<Article?>(null) }
 
-    SavedContent(
-        uiState = uiState,
-        onArticleClick = onArticleClick,
-        onDeleteArticle = viewModel::deleteArticle,
-        modifier = modifier
-    )
+    Box(modifier = modifier.fillMaxSize()) {
+        SavedContent(
+            uiState = uiState,
+            onArticleClick = onArticleClick,
+            onDeleteArticle = viewModel::deleteArticle,
+            onPreviewStart = { article -> previewArticle = article },
+            onPreviewEnd = { previewArticle = null },
+            modifier = Modifier.fillMaxSize()
+        )
+        
+        // Preview overlay
+        ArticlePreviewOverlay(
+            article = previewArticle
+        )
+    }
 }
 
 @Composable
 private fun SavedContent(
     uiState: SavedUiState,
     onArticleClick: (String) -> Unit,
-    onDeleteArticle: (com.newsappnow.core.model.Article) -> Unit,
+    onDeleteArticle: (Article) -> Unit,
+    onPreviewStart: (Article) -> Unit,
+    onPreviewEnd: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier.fillMaxSize()) {
@@ -85,6 +102,8 @@ private fun SavedContent(
                             article = article,
                             onClick = { onArticleClick(article.url) },
                             onSaveToggle = { onDeleteArticle(article) },
+                            onPreviewStart = { onPreviewStart(article) },
+                            onPreviewEnd = onPreviewEnd,
                             modifier = Modifier.padding(
                                 horizontal = 16.dp,
                                 vertical = 8.dp

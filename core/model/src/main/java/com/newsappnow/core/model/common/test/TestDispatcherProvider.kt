@@ -14,8 +14,11 @@
  * limitations under the License.
  */
 
-package com.newsappnow.core.common
+package com.newsappnow.core.model.common.test
 
+import com.newsappnow.core.model.common.DefaultDispatcher
+import com.newsappnow.core.model.common.IoDispatcher
+import com.newsappnow.core.model.common.MainDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher

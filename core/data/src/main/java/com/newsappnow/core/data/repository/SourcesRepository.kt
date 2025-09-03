@@ -16,7 +16,7 @@
 
 package com.newsappnow.core.data.repository
 
-import com.newsappnow.core.common.Result
+import com.newsappnow.core.model.common.Result
 import com.newsappnow.core.model.Source
 import kotlinx.coroutines.flow.Flow
 

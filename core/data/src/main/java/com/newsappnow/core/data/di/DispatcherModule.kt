@@ -16,9 +16,9 @@
 
 package com.newsappnow.core.data.di
 
-import com.newsappnow.core.common.DefaultDispatcher
-import com.newsappnow.core.common.IoDispatcher
-import com.newsappnow.core.common.MainDispatcher
+import com.newsappnow.core.model.common.DefaultDispatcher
+import com.newsappnow.core.model.common.IoDispatcher
+import com.newsappnow.core.model.common.MainDispatcher
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

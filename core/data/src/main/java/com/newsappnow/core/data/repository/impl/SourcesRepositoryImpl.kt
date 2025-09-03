@@ -16,10 +16,10 @@
 
 package com.newsappnow.core.data.repository.impl
 
-import com.newsappnow.core.common.IoDispatcher
-import com.newsappnow.core.common.Result
+import com.newsappnow.core.model.common.IoDispatcher
+import com.newsappnow.core.model.common.Result
 import com.newsappnow.core.data.repository.SourcesRepository
-import com.newsappnow.core.datastore.SourcesDataStore
+import com.newsappnow.core.data.datastore.SourcesDataStore
 import com.newsappnow.core.model.Source
 import com.newsappnow.core.network.NewsApiService
 import com.newsappnow.core.network.mapper.toDomain

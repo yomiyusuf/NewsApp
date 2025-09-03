@@ -16,7 +16,7 @@
 
 package com.newsappnow.core.data.repository.impl
 
-import com.newsappnow.core.common.IoDispatcher
+import com.newsappnow.core.model.common.IoDispatcher
 import com.newsappnow.core.data.repository.SavedRepository
 import com.newsappnow.core.database.dao.ArticleDao
 import com.newsappnow.core.database.mapper.toDomain

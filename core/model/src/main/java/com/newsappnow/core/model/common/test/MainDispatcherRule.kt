@@ -1,4 +1,4 @@
-package com.newsappnow.core.common
+package com.newsappnow.core.model.common.test
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.TestDispatcher

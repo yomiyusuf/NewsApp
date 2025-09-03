@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.newsappnow.core.common
+package com.newsappnow.core.model.common.test
 
 import com.newsappnow.core.model.Article
 import com.newsappnow.core.model.Source

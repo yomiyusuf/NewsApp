@@ -40,7 +40,6 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:common"))
     implementation(project(":core:model"))
     
     implementation("com.google.dagger:hilt-android:2.48")

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.newsappnow.core.common
+package com.newsappnow.core.model.common
 
 /**
  * A generic class that holds a value, loading state, or an exception

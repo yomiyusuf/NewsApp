@@ -31,10 +31,8 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:common"))
     implementation(project(":core:model"))
     implementation(project(":core:data"))
-    implementation(project(":core:ui"))
     
     implementation("com.google.dagger:hilt-android:2.48")
     ksp("com.google.dagger:hilt-compiler:2.48")
@@ -54,7 +52,7 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
     testImplementation("app.cash.turbine:turbine:1.1.0")
     testImplementation("androidx.arch.core:core-testing:2.2.0")
-    testImplementation(testFixtures(project(":core:common")))
+    testImplementation(project(":core:model"))
     
     // Compose UI Testing
     androidTestImplementation(platform("androidx.compose:compose-bom:2025.01.00"))

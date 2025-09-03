@@ -24,7 +24,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.newsappnow.core.common.TestData
+import com.newsappnow.core.model.common.test.TestData
 import io.mockk.mockk
 import io.mockk.verify
 import io.mockk.MockKAnnotations

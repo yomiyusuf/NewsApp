@@ -27,14 +27,19 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.newsappnow.core.ui.component.ArticleCard
-import com.newsappnow.core.ui.component.EmptyState
-import com.newsappnow.core.ui.component.ErrorState
+import com.newsappnow.core.model.Article
+import com.newsappnow.core.model.ui.ArticleCard
+import com.newsappnow.core.model.ui.ArticlePreviewOverlay
+import com.newsappnow.core.model.ui.EmptyState
+import com.newsappnow.core.model.ui.ErrorState
 
 @Composable
 fun HeadlinesScreen(
@@ -44,15 +49,25 @@ fun HeadlinesScreen(
     viewModel: HeadlinesViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var previewArticle by remember { mutableStateOf<Article?>(null) }
 
-    HeadlinesContent(
-        uiState = uiState,
-        onArticleClick = onArticleClick,
-        onNavigateToSources = onNavigateToSources,
-        onSaveToggle = viewModel::toggleSave,
-        onRefresh = viewModel::refresh,
-        modifier = modifier
-    )
+    Box(modifier = modifier.fillMaxSize()) {
+        HeadlinesContent(
+            uiState = uiState,
+            onArticleClick = onArticleClick,
+            onNavigateToSources = onNavigateToSources,
+            onSaveToggle = viewModel::toggleSave,
+            onRefresh = viewModel::refresh,
+            onPreviewStart = { article -> previewArticle = article },
+            onPreviewEnd = { previewArticle = null },
+            modifier = Modifier.fillMaxSize()
+        )
+        
+        // Preview overlay
+        ArticlePreviewOverlay(
+            article = previewArticle
+        )
+    }
 }
 
 @Composable
@@ -60,8 +75,10 @@ fun HeadlinesContent(
     uiState: HeadlinesUiState,
     onArticleClick: (String) -> Unit,
     onNavigateToSources: () -> Unit,
-    onSaveToggle: (com.newsappnow.core.model.Article) -> Unit,
+    onSaveToggle: (Article) -> Unit,
     onRefresh: () -> Unit,
+    onPreviewStart: (Article) -> Unit,
+    onPreviewEnd: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier.fillMaxSize()) {
@@ -103,6 +120,8 @@ fun HeadlinesContent(
                                 article = article,
                                 onClick = { onArticleClick(article.url) },
                                 onSaveToggle = { onSaveToggle(article) },
+                                onPreviewStart = { onPreviewStart(article) },
+                                onPreviewEnd = onPreviewEnd,
                                 modifier = Modifier.padding(
                                     horizontal = 16.dp,
                                     vertical = 8.dp

@@ -18,7 +18,7 @@ package com.newsappnow.feature.sources
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.newsappnow.core.common.Result
+import com.newsappnow.core.model.common.Result
 import com.newsappnow.core.data.repository.SourcesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted

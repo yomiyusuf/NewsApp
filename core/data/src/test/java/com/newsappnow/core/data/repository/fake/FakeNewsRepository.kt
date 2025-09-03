@@ -16,7 +16,7 @@
 
 package com.newsappnow.core.data.repository.fake
 
-import com.newsappnow.core.common.Result
+import com.newsappnow.core.model.common.Result
 // TestData will be imported from common test module
 import com.newsappnow.core.data.repository.NewsRepository
 import com.newsappnow.core.model.Article

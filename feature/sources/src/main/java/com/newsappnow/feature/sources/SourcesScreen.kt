@@ -29,8 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.newsappnow.core.ui.component.ErrorState
-import com.newsappnow.core.ui.component.SourceRow
+import com.newsappnow.core.model.ui.ErrorState
+import com.newsappnow.core.model.ui.SourceRow
 
 @Composable
 fun SourcesScreen(

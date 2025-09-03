@@ -2,7 +2,7 @@ package com.newsappnow.feature.headlines
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.newsappnow.core.common.Result
+import com.newsappnow.core.model.common.Result
 import com.newsappnow.core.domain.usecase.GetHeadlinesUseCase
 import com.newsappnow.core.domain.usecase.GetSavedArticlesUseCase
 import com.newsappnow.core.domain.usecase.GetSelectedSourcesUseCase

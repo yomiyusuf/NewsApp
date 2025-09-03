@@ -18,9 +18,9 @@ package com.newsappnow.feature.sources
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import app.cash.turbine.test
-import com.newsappnow.core.common.MainDispatcherRule
-import com.newsappnow.core.common.Result
-import com.newsappnow.core.common.TestData
+import com.newsappnow.core.model.common.test.MainDispatcherRule
+import com.newsappnow.core.model.common.Result
+import com.newsappnow.core.model.common.test.TestData
 import com.newsappnow.core.data.repository.SourcesRepository
 import io.mockk.coEvery
 import io.mockk.coVerify

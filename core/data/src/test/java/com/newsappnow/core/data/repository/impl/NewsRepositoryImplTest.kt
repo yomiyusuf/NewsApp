@@ -17,9 +17,9 @@
 package com.newsappnow.core.data.repository.impl
 
 import app.cash.turbine.test
-import com.newsappnow.core.common.MainDispatcherRule
-import com.newsappnow.core.common.Result
-import com.newsappnow.core.common.TestData
+import com.newsappnow.core.model.common.test.MainDispatcherRule
+import com.newsappnow.core.model.common.Result
+import com.newsappnow.core.model.common.test.TestData
 import com.newsappnow.core.network.NewsApiService
 import com.newsappnow.core.network.dto.NewsApiResponse
 import com.newsappnow.core.network.dto.ArticleDto

@@ -17,8 +17,8 @@
 package com.newsappnow.core.domain.usecase
 
 import app.cash.turbine.test
-import com.newsappnow.core.common.MainDispatcherRule
-import com.newsappnow.core.common.TestData
+import com.newsappnow.core.model.common.test.MainDispatcherRule
+import com.newsappnow.core.model.common.test.TestData
 import com.newsappnow.core.data.repository.SavedRepository
 import io.mockk.every
 import io.mockk.mockk

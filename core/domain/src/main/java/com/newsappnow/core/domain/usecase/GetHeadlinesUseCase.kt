@@ -1,6 +1,6 @@
 package com.newsappnow.core.domain.usecase
 
-import com.newsappnow.core.common.Result
+import com.newsappnow.core.model.common.Result
 import com.newsappnow.core.data.repository.NewsRepository
 import com.newsappnow.core.model.Article
 import kotlinx.coroutines.flow.Flow

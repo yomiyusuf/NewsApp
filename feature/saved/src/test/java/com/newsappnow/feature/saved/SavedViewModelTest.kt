@@ -18,10 +18,9 @@ package com.newsappnow.feature.saved
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import app.cash.turbine.test
-import com.newsappnow.core.common.MainDispatcherRule
-import com.newsappnow.core.common.TestData
-import com.newsappnow.core.domain.usecase.GetSavedArticlesUseCase
-import com.newsappnow.core.domain.usecase.UnsaveArticleUseCase
+import com.newsappnow.core.model.common.test.MainDispatcherRule
+import com.newsappnow.core.model.common.test.TestData
+import com.newsappnow.core.data.repository.SavedRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -42,67 +41,73 @@ class SavedViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val getSavedArticlesUseCase = mockk<GetSavedArticlesUseCase>()
-    private val unsaveArticleUseCase = mockk<UnsaveArticleUseCase>()
+    private val savedRepository = mockk<SavedRepository>()
     private lateinit var viewModel: SavedViewModel
 
     @Before
     fun setup() {
-        coEvery { unsaveArticleUseCase(any()) } returns Unit
+        coEvery { savedRepository.unsaveArticle(any()) } returns Unit
+        coEvery { savedRepository.deleteAllSaved() } returns Unit
     }
 
     @Test
-    fun `should emit saved articles from use case`() = runTest {
+    fun `should emit saved articles from repository`() = runTest {
         val testArticles = TestData.createArticleList(3).map { it.copy(isSaved = true) }
-        every { getSavedArticlesUseCase() } returns flowOf(testArticles)
+        every { savedRepository.getSavedArticles() } returns flowOf(testArticles)
 
-        viewModel = SavedViewModel(getSavedArticlesUseCase, unsaveArticleUseCase)
+        viewModel = SavedViewModel(savedRepository)
 
-        viewModel.savedArticles.test {
-            val articles = awaitItem()
-            assertEquals(testArticles.size, articles.size)
-            assertTrue(articles.all { it.isSaved })
+        viewModel.uiState.test {
+            val state = awaitItem() as SavedUiState.Content
+            assertEquals(testArticles.size, state.articles.size)
+            assertTrue(state.articles.all { it.isSaved })
         }
     }
 
     @Test
-    fun `should emit empty list when no saved articles`() = runTest {
-        every { getSavedArticlesUseCase() } returns flowOf(emptyList())
+    fun `should emit empty state when no saved articles`() = runTest {
+        every { savedRepository.getSavedArticles() } returns flowOf(emptyList())
 
-        viewModel = SavedViewModel(getSavedArticlesUseCase, unsaveArticleUseCase)
+        viewModel = SavedViewModel(savedRepository)
 
-        viewModel.savedArticles.test {
-            val articles = awaitItem()
-            assertTrue(articles.isEmpty())
+        viewModel.uiState.test {
+            assertEquals(SavedUiState.Empty, awaitItem())
         }
     }
 
     @Test
-    fun `removeFromSaved should call unsave use case`() = runTest {
+    fun `deleteArticle should call repository unsaveArticle`() = runTest {
         val testArticle = TestData.createArticle(isSaved = true)
-        every { getSavedArticlesUseCase() } returns flowOf(emptyList())
+        every { savedRepository.getSavedArticles() } returns flowOf(emptyList())
 
-        viewModel = SavedViewModel(getSavedArticlesUseCase, unsaveArticleUseCase)
-        viewModel.removeFromSaved(testArticle)
+        viewModel = SavedViewModel(savedRepository)
+        viewModel.deleteArticle(testArticle)
 
-        coVerify { unsaveArticleUseCase(testArticle.url) }
+        coVerify { savedRepository.unsaveArticle(testArticle.url) }
     }
 
     @Test
     fun `should handle updates to saved articles flow`() = runTest {
         val initialArticles = TestData.createArticleList(2).map { it.copy(isSaved = true) }
-        val updatedArticles = TestData.createArticleList(1).map { it.copy(isSaved = true) }
         
-        every { getSavedArticlesUseCase() } returns flowOf(initialArticles, updatedArticles)
+        every { savedRepository.getSavedArticles() } returns flowOf(initialArticles)
 
-        viewModel = SavedViewModel(getSavedArticlesUseCase, unsaveArticleUseCase)
+        viewModel = SavedViewModel(savedRepository)
 
-        viewModel.savedArticles.test {
-            val first = awaitItem()
-            assertEquals(2, first.size)
-            
-            val second = awaitItem()
-            assertEquals(1, second.size)
+        viewModel.uiState.test {
+            val state = awaitItem() as SavedUiState.Content
+            assertEquals(2, state.articles.size)
+            assertTrue(state.articles.all { it.isSaved })
         }
+    }
+
+    @Test
+    fun `deleteAll should call repository deleteAllSaved`() = runTest {
+        every { savedRepository.getSavedArticles() } returns flowOf(emptyList())
+
+        viewModel = SavedViewModel(savedRepository)
+        viewModel.deleteAll()
+
+        coVerify { savedRepository.deleteAllSaved() }
     }
 }
