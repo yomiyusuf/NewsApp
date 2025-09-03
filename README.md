@@ -1,35 +1,34 @@
 # NewsAppNow - Modern Android News Reader
 
 A clean, modern Android news application built with Jetpack Compose, following Clean Architecture principles. Features trending headlines from user-selected English sources with in-app reading, offline article saving, and Material 3 design.
-
+![Articles Screen.png](Articles%20Screen.png)
+![Preview Article.png](Preview%20Article.png)
 ## 🚀 Features
 
 - **📰 Headlines**: Browse latest articles from selected news sources
+- **👆 Long Press Preview**: Instagram-style preview with 500ms delay - hold to see full headline and description, tap to navigate
 - **🔧 Sources**: Select from available English news sources  
 - **💾 Saved Articles**: Bookmark articles for offline reading
 - **📱 WebView Reader**: Read articles in-app with Google's Accompanist WebView (To be replaced due to deprecation)
 - **🎨 Material 3 Design**: Modern UI with dynamic color theming
 - **♿ Accessibility**: Full accessibility support with semantic roles
-- **🏗️ Clean Architecture**: Multi-module MVVM with Hilt DI
+- **🏗️ Clean Architecture**: Streamlined 8-module MVVM with Hilt DI
 - **🧪 Comprehensive Testing**: 80%+ test coverage with unit, UI, and integration tests
-- **🧪 Modularization**: Clean separation of concerns across modules. Although for a simple app, some of the modularisation might seem un-necessary, this codebase tries to demonstrate the concept.
 
 ## 🏛️ Architecture
 
 ```
 app/                     # Navigation, theming, main activity
 ├─ feature/
-│  ├─ headlines/        # Headlines list + WebView reader
+│  ├─ headlines/        # Headlines list + WebView reader + Long press preview
 │  ├─ sources/          # Sources selection
-│  └─ saved/           # Saved articles management
+│  └─ saved/           # Saved articles management + Long press preview
 └─ core/
-   ├─ model/           # Domain models (Article, Source)  
-   ├─ common/          # Result types, dispatchers, utilities
+   ├─ model/           # Domain models + UI components + Test utilities
    ├─ network/         # NewsAPI service, DTOs, mappers
    ├─ database/        # Room database, DAOs, entities
-   ├─ datastore/       # DataStore preferences
-   ├─ data/           # Repository interfaces + implementations
-   └─ ui/             # Reusable Compose components
+   ├─ data/           # Repository interfaces + implementations + DataStore
+   └─ domain/         # Use cases, business logic
 ```
 
 **Dependency Flow**: `app` → `feature` → `core`
@@ -66,22 +65,6 @@ app/                     # Navigation, theming, main activity
    NEWSAPI_KEY=your_api_key_here
    ```
    Note that for this exercise, an API key is committed to git just to ensure the app can be reviewed easily
-
-### 3. Build & Run
-```bash
-# Clone repository
-git clone <repository-url>
-cd NewsAppNow
-
-# Build debug APK
-./gradlew assembleDebug
-
-# Run tests
-./gradlew test
-
-# Install debug APK
-./gradlew installDebug
-```
 
 ## 🧪 Testing
 
@@ -142,9 +125,10 @@ The app features comprehensive testing infrastructure with 80%+ coverage target:
 
 1. **First Launch**: Navigate to Sources tab to select news sources
 2. **Browse Headlines**: View latest articles in Headlines tab
-3. **Read Articles**: Tap any article to open in WebView reader
-4. **Save Articles**: Use bookmark icon to save for offline reading
-5. **Manage Saved**: View and delete saved articles in Saved tab
+3. **Preview Articles**: Hold any article for 500ms to see full headline and description in Instagram-style preview
+4. **Read Full Articles**: Quick tap any article to open in WebView reader
+5. **Save Articles**: Use bookmark icon to save for offline reading
+6. **Manage Saved**: View and delete saved articles in Saved tab (also supports long press preview)
 
 ## 🔧 Configuration
 
@@ -229,33 +213,5 @@ The app features comprehensive testing infrastructure with 80%+ coverage target:
 - **Source Limitation**: NewsAPI requires individual requests per source (max 5 for performance)
 - **No Offline HTML**: WebView requires internet for article content (only metadata cached)
 - **Error Recovery**: Some network error scenarios could have better retry mechanisms
-
-### 🔄 **Recent Major Changes**
-- **WebView Migration**: Migrated from KevinnZou to Google's Accompanist WebView for better stability
-- **Testing Infrastructure**: Complete overhaul with TestFixtures, comprehensive test coverage across all modules
-- **Build System**: Migrated from KAPT to KSP for faster builds, proper testFixtures setup
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing-feature`)  
-5. Open Pull Request
-
-### Development Setup
-1. Follow setup instructions above
-2. Run `./gradlew spotlessApply` before commits
-3. Ensure all tests pass: `./gradlew test connectedAndroidTest`
-4. Add tests for new features
-
-## 🙏 Acknowledgments
-
-- [NewsAPI](https://newsapi.org/) for providing news data
-- [Google Accompanist](https://google.github.io/accompanist/) for WebView Compose integration
-- [Coil](https://coil-kt.github.io/coil/) for efficient image loading
-- [Material Design](https://m3.material.io/) for design system guidelines
-- [Turbine](https://github.com/cashapp/turbine) for Flow testing utilities
-- [MockK](https://mockk.io/) for modern Kotlin mocking framework
 
 ---

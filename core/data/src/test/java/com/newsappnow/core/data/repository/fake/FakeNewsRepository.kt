@@ -17,11 +17,9 @@
 package com.newsappnow.core.data.repository.fake
 
 import com.newsappnow.core.model.common.Result
-// TestData will be imported from common test module
 import com.newsappnow.core.data.repository.NewsRepository
 import com.newsappnow.core.model.Article
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 
 class FakeNewsRepository : NewsRepository {

@@ -46,7 +46,9 @@ class HeadlinesScreenTest {
                 onArticleClick = {},
                 onNavigateToSources = {},
                 onSaveToggle = {},
-                onRefresh = {}
+                onRefresh = {},
+                onPreviewStart = {},
+                onPreviewEnd = {}
             )
         }
 
@@ -64,7 +66,9 @@ class HeadlinesScreenTest {
                 onArticleClick = {},
                 onNavigateToSources = onNavigateToSources,
                 onSaveToggle = {},
-                onRefresh = {}
+                onRefresh = {},
+                onPreviewStart = {},
+                onPreviewEnd = {}
             )
         }
 
@@ -92,7 +96,9 @@ class HeadlinesScreenTest {
                 onArticleClick = {},
                 onNavigateToSources = {},
                 onSaveToggle = {},
-                onRefresh = onRefresh
+                onRefresh = onRefresh,
+                onPreviewStart = {},
+                onPreviewEnd = {}
             )
         }
 
@@ -117,7 +123,9 @@ class HeadlinesScreenTest {
                 onArticleClick = onArticleClick,
                 onNavigateToSources = {},
                 onSaveToggle = {},
-                onRefresh = {}
+                onRefresh = {},
+                onPreviewStart = {},
+                onPreviewEnd = {}
             )
         }
 
@@ -149,7 +157,9 @@ class HeadlinesScreenTest {
                 onArticleClick = {},
                 onNavigateToSources = {},
                 onSaveToggle = {},
-                onRefresh = onRefresh
+                onRefresh = onRefresh,
+                onPreviewStart = {},
+                onPreviewEnd = {}
             )
         }
 
@@ -177,7 +187,9 @@ class HeadlinesScreenTest {
                 onArticleClick = {},
                 onNavigateToSources = {},
                 onSaveToggle = onSaveToggle,
-                onRefresh = {}
+                onRefresh = {},
+                onPreviewStart = {},
+                onPreviewEnd = {}
             )
         }
 
@@ -199,7 +211,9 @@ class HeadlinesScreenTest {
                 onArticleClick = {},
                 onNavigateToSources = {},
                 onSaveToggle = onSaveToggle,
-                onRefresh = {}
+                onRefresh = {},
+                onPreviewStart = {},
+                onPreviewEnd = {}
             )
         }
 
@@ -223,7 +237,9 @@ class HeadlinesScreenTest {
                 onArticleClick = {},
                 onNavigateToSources = {},
                 onSaveToggle = {},
-                onRefresh = {}
+                onRefresh = {},
+                onPreviewStart = {},
+                onPreviewEnd = {}
             )
         }
 

@@ -31,8 +31,6 @@ dependencies {
     ksp("com.google.dagger:hilt-compiler:2.48")
     
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
-    
-    // DataStore dependencies (moved from core:datastore)
     implementation("androidx.datastore:datastore-preferences:1.0.0")
     
     // Testing dependencies

@@ -90,9 +90,8 @@ fun ArticleCard(
                     MotionEvent.ACTION_DOWN -> {
                         isPressing = true
                         isPreviewShowing = false
-                        // Start 2-second timer for long press
                         pressJob = coroutineScope.launch {
-                            delay(500) // 2-second delay
+                            delay(500)
                             if (isPressing) {
                                 isPreviewShowing = true
                                 hapticFeedback.performHapticFeedback(
