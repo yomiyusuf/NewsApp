@@ -1,8 +1,8 @@
 # NewsAppNow - Modern Android News Reader
 
 A clean, modern Android news application built with Jetpack Compose, following Clean Architecture principles. Features trending headlines from user-selected English sources with in-app reading, offline article saving, and Material 3 design.
-![Articles Screen.png](Articles%20Screen.png)
-![Preview Article.png](Preview%20Article.png)
+
+<img src="Articles%20Screen.png" width="240" alt="Headlines Screen" /> <img src="Preview%20Article.png" width="240" alt="Long Press Preview" />
 ## 🚀 Features
 
 - **📰 Headlines**: Browse latest articles from selected news sources
